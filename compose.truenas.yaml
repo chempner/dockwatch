@@ -1,0 +1,72 @@
+# TrueNAS SCALE 24.10+ Custom App configuration.
+# Apps > Discover > three-dot menu > Install via YAML, then paste this file.
+#
+# Before saving:
+#   1. Publish the image as ghcr.io/chempner/dockwatch:latest.
+#   2. Create /mnt/SSD/Apps/Dockwatch/data on TrueNAS.
+#   3. Replace both CHANGE_ME values below.
+#   4. Register the `wud` app in Authservice and grant users access.
+
+services:
+  dockwatch:
+    image: ghcr.io/chempner/dockwatch:latest
+    pull_policy: always
+    container_name: dockwatch
+    restart: unless-stopped
+    init: true
+
+    ports:
+      # Dashboard: http://TRUENAS-IP:3000
+      # Change only the left-hand port if 3000 is already in use.
+      - "3000:3000"
+
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      DATA_DIR: /data
+      TZ: Europe/Zurich
+
+      # Docker discovery and registry checks.
+      DOCKER_SOCKET_PATH: /var/run/docker.sock
+      REFRESH_INTERVAL_MINUTES: "60"
+      REFRESH_ON_START: "true"
+      REGISTRY_TIMEOUT_MS: "15000"
+      REGISTRY_CONCURRENCY: "5"
+
+      # Authservice compatibility.
+      AUTH_APP_NAME: wud
+      AUTH_APP_LABEL: Docker Updates
+      AUTH_SERVICE_URL: http://10.13.37.11:3100
+      AUTH_SERVICE_PUBLIC_URL: https://auth.chempner.ch
+
+      # Must exactly match JWT_SECRET in Authservice.
+      JWT_SECRET: CHANGE_ME_SHARED_AUTHSERVICE_JWT_SECRET
+
+      # Keep true when the dashboard is served through HTTPS.
+      # Use false only when accessing it directly over plain HTTP.
+      SECURE_COOKIES: "true"
+
+      # Independent machine credential for POST /api/refetch.
+      # Generate with: openssl rand -hex 32
+      REFETCH_API_KEY: CHANGE_ME_RANDOM_REFETCH_API_KEY
+
+      # Optional registry configuration. Keep '{}' when only public images
+      # are used. Example:
+      # {"ghcr.io":{"username":"noe","token":"ghp_example"}}
+      REGISTRY_CREDENTIALS_JSON: '{}'
+      INSECURE_REGISTRY_HOSTS: ""
+
+    volumes:
+      - /mnt/SSD/Apps/Dockwatch/data:/data
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,noexec,nosuid
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+    labels:
+      wud.watch: "true"

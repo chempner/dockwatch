@@ -1,0 +1,39 @@
+services:
+  dockwatch:
+    build: .
+    image: dockwatch:local
+    container_name: dockwatch
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      PORT: 3000
+      NODE_ENV: production
+      DATA_DIR: /data
+      DOCKER_SOCKET_PATH: /var/run/docker.sock
+      REFRESH_INTERVAL_MINUTES: ${REFRESH_INTERVAL_MINUTES:-60}
+      REFRESH_ON_START: ${REFRESH_ON_START:-true}
+      REGISTRY_TIMEOUT_MS: ${REGISTRY_TIMEOUT_MS:-15000}
+      REGISTRY_CONCURRENCY: ${REGISTRY_CONCURRENCY:-5}
+      REGISTRY_CREDENTIALS_JSON: ${REGISTRY_CREDENTIALS_JSON:-}
+      INSECURE_REGISTRY_HOSTS: ${INSECURE_REGISTRY_HOSTS:-}
+      AUTH_APP_NAME: ${AUTH_APP_NAME:-wud}
+      AUTH_APP_LABEL: ${AUTH_APP_LABEL:-Docker Updates}
+      AUTH_SERVICE_URL: ${AUTH_SERVICE_URL:-http://10.13.37.11:3100}
+      AUTH_SERVICE_PUBLIC_URL: ${AUTH_SERVICE_PUBLIC_URL:-https://auth.chempner.ch}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      REFETCH_API_KEY: ${REFETCH_API_KEY:?Set REFETCH_API_KEY in .env}
+      SECURE_COOKIES: ${SECURE_COOKIES:-true}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - dockwatch-data:/data
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,noexec,nosuid
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  dockwatch-data:

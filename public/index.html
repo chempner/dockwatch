@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1118">
+  <title>Dockwatch</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+
+  <main id="login-view" class="login-shell hidden">
+    <section class="login-brand" aria-label="Dockwatch introduction">
+      <div class="brand-mark brand-mark-large" aria-hidden="true">
+        <svg viewBox="0 0 32 32"><path d="M5 11.5h22v9A6.5 6.5 0 0 1 20.5 27h-9A6.5 6.5 0 0 1 5 20.5v-9Z"/><path d="M9 7h4v4H9zm5 0h4v4h-4zm5 0h4v4h-4zM14 2.5h4V7h-4z"/><path d="M27 15.5h2.5a2 2 0 0 1-2 2"/></svg>
+      </div>
+      <p class="eyebrow">Container intelligence</p>
+      <h1>Know what changed<br>before you deploy.</h1>
+      <p class="login-intro">A focused view of the images running across your Docker host, with registry checks on your schedule.</p>
+      <div class="signal-list" aria-hidden="true">
+        <div><span class="signal-dot update"></span><span>Updates surfaced</span></div>
+        <div><span class="signal-dot current"></span><span>Digests verified</span></div>
+        <div><span class="signal-dot secure"></span><span>Protected by Authservice</span></div>
+      </div>
+    </section>
+
+    <section class="login-panel">
+      <form id="login-form" class="login-card">
+        <div class="mobile-logo">
+          <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M5 11.5h22v9A6.5 6.5 0 0 1 20.5 27h-9A6.5 6.5 0 0 1 5 20.5v-9Z"/><path d="M9 7h4v4H9zm5 0h4v4h-4zm5 0h4v4h-4zM14 2.5h4V7h-4z"/></svg></div>
+          <span>Dockwatch</span>
+        </div>
+        <p class="eyebrow">Welcome back</p>
+        <h2>Sign in to continue</h2>
+        <p class="muted">Use your chempner.ch account.</p>
+        <div id="login-error" class="form-error hidden" role="alert"></div>
+        <label class="field">
+          <span>Username</span>
+          <input id="username" name="username" type="text" autocomplete="username" required autofocus>
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <input id="password" name="password" type="password" autocomplete="current-password" required>
+        </label>
+        <button id="login-button" class="button button-primary button-wide" type="submit">
+          <span>Sign in</span><span aria-hidden="true">→</span>
+        </button>
+        <a id="forgot-link" class="text-link" href="https://auth.chempner.ch/forgot-password">Forgot password?</a>
+      </form>
+    </section>
+  </main>
+
+  <div id="app-view" class="app-shell hidden">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Dockwatch home">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M5 11.5h22v9A6.5 6.5 0 0 1 20.5 27h-9A6.5 6.5 0 0 1 5 20.5v-9Z"/><path d="M9 7h4v4H9zm5 0h4v4h-4zm5 0h4v4h-4zM14 2.5h4V7h-4z"/></svg></span>
+        <span>Dockwatch</span>
+      </a>
+      <div class="topbar-actions">
+        <span id="schedule-label" class="schedule-label"></span>
+        <button id="automation-button" class="icon-button" type="button" aria-label="Automation API" title="Automation API">
+          <svg viewBox="0 0 24 24"><path d="M8 9a3 3 0 1 0 0 6h2m4-6h2a3 3 0 1 1 0 6h-2m-5-3h6"/></svg>
+        </button>
+        <div class="user-menu">
+          <button id="user-button" class="user-button" type="button" aria-expanded="false">
+            <span id="user-avatar" class="avatar">U</span>
+            <span id="user-name" class="user-name">User</span>
+            <span class="chevron">⌄</span>
+          </button>
+          <div id="user-popover" class="popover hidden">
+            <div class="popover-user"><strong id="popover-name"></strong><span id="popover-username"></span></div>
+            <button id="logout-button" type="button">Sign out</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+      <section class="page-heading">
+        <div>
+          <p class="eyebrow">Docker host</p>
+          <h1>Image updates</h1>
+          <p id="last-checked" class="muted">Waiting for the first registry check.</p>
+        </div>
+        <button id="refresh-button" class="button button-primary" type="button">
+          <svg viewBox="0 0 24 24"><path d="M20 11a8.1 8.1 0 1 0-2.3 6M20 4v7h-7"/></svg>
+          <span>Check now</span>
+        </button>
+      </section>
+
+      <section class="metric-grid" aria-label="Update summary">
+        <button class="metric metric-update" type="button" data-filter="update">
+          <span class="metric-icon"><svg viewBox="0 0 24 24"><path d="M12 3v13m0 0 5-5m-5 5-5-5M5 21h14"/></svg></span>
+          <span><strong id="metric-updates">—</strong><small>Updates</small></span>
+        </button>
+        <button class="metric" type="button" data-filter="current">
+          <span class="metric-icon"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></span>
+          <span><strong id="metric-current">—</strong><small>Current</small></span>
+        </button>
+        <button class="metric" type="button" data-filter="all">
+          <span class="metric-icon"><svg viewBox="0 0 24 24"><path d="M4 7.5 12 3l8 4.5-8 4.5-8-4.5Zm0 5L12 17l8-4.5M4 17l8 4 8-4"/></svg></span>
+          <span><strong id="metric-total">—</strong><small>Containers</small></span>
+        </button>
+        <button class="metric" type="button" data-filter="attention">
+          <span class="metric-icon"><svg viewBox="0 0 24 24"><path d="M12 8v5m0 4h.01M10 3 2.5 19a1 1 0 0 0 .9 1.5h17.2a1 1 0 0 0 .9-1.5L14 3a1.1 1.1 0 0 0-2 0Z"/></svg></span>
+          <span><strong id="metric-attention">—</strong><small>Attention</small></span>
+        </button>
+      </section>
+
+      <div id="system-alert" class="system-alert hidden" role="status"></div>
+
+      <section class="container-panel">
+        <div class="panel-toolbar">
+          <div class="filter-tabs" role="group" aria-label="Filter containers">
+            <button class="filter-tab active" type="button" data-filter="all">All</button>
+            <button class="filter-tab" type="button" data-filter="update">Updates</button>
+            <button class="filter-tab" type="button" data-filter="current">Current</button>
+            <button class="filter-tab" type="button" data-filter="attention">Attention</button>
+          </div>
+          <label class="search-box">
+            <span class="sr-only">Search containers</span>
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+            <input id="search-input" type="search" placeholder="Search containers">
+          </label>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Container</th><th>Image</th><th>Running</th><th>Available</th><th>Status</th></tr></thead>
+            <tbody id="container-list"></tbody>
+          </table>
+          <div id="empty-state" class="empty-state hidden">
+            <div class="empty-icon"><svg viewBox="0 0 32 32"><path d="M5 11.5h22v9A6.5 6.5 0 0 1 20.5 27h-9A6.5 6.5 0 0 1 5 20.5v-9Z"/><path d="M9 7h4v4H9zm5 0h4v4h-4zm5 0h4v4h-4zM14 2.5h4V7h-4z"/></svg></div>
+            <h3 id="empty-title">No containers found</h3>
+            <p id="empty-copy">Try another filter or start a registry check.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="automation-dialog">
+    <form method="dialog" class="dialog-card">
+      <div class="dialog-heading">
+        <div><p class="eyebrow">Machine access</p><h2>Trigger a refetch</h2></div>
+        <button class="dialog-close" value="cancel" aria-label="Close">×</button>
+      </div>
+      <p class="muted">Send the configured API key to start a fresh Docker and registry scan. The key itself is never exposed in this dashboard.</p>
+      <div id="api-key-warning" class="form-error hidden">No <code>REFETCH_API_KEY</code> is configured.</div>
+      <div class="code-block"><code id="curl-command"></code><button id="copy-command" type="button">Copy</button></div>
+      <div class="endpoint-note"><span>Endpoint</span><code>POST /api/refetch</code><span>Response</span><code>202 Accepted</code></div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+  <script src="/app.js" defer></script>
+</body>
+</html>

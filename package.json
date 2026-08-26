@@ -1,0 +1,26 @@
+{
+  "name": "dockwatch",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A small Docker image update dashboard with Authservice authentication",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chempner/dockwatch.git"
+  },
+  "type": "commonjs",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "check": "node --check src/server.js && node --check src/auth.js && node --check src/docker.js && node --check src/monitor.js && node --check src/registry.js && node --check public/app.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "cookie-parser": "^1.4.7",
+    "express": "^5.2.1",
+    "jsonwebtoken": "^9.0.3"
+  }
+}
