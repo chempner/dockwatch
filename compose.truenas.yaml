@@ -16,8 +16,8 @@ services:
     init: true
 
     ports:
-      # Dashboard: http://TRUENAS-IP:5025
-      - "5025:3000"
+      # Dashboard: http://TRUENAS-IP:5023
+      - "5023:3000"
 
     environment:
       NODE_ENV: production
