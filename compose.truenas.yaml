@@ -16,9 +16,8 @@ services:
     init: true
 
     ports:
-      # Dashboard: http://TRUENAS-IP:3000
-      # Change only the left-hand port if 3000 is already in use.
-      - "3000:3000"
+      # Dashboard: http://TRUENAS-IP:5025
+      - "5025:3000"
 
     environment:
       NODE_ENV: production
