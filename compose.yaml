@@ -39,7 +39,7 @@ services:
       wud.watch: "true"
       wud.watch.digest: "true"
       wud.tag.include: "^latest$"
-      wud.trigger.include: "docker.tripplanner"
+      wud.trigger.include: "docker.local"
       wud.display.name: "Dockwatch"
 
 volumes:
