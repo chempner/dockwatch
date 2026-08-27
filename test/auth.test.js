@@ -16,6 +16,23 @@ test('reads API keys from supported headers', () => {
   assert.equal(presentedApiKey({ get: (name) => name === 'authorization' ? 'Bearer two' : '' }), 'two');
 });
 
+test('session cookie security follows the public request protocol', () => {
+  const auth = createAuth({ secureCookies: null, sessionMaxAgeSeconds: 86400 });
+  const options = [];
+  const res = { cookie: (_name, _token, cookieOptions) => options.push(cookieOptions) };
+
+  auth.setCookie({ get: () => '', protocol: 'http' }, res, 'token');
+  auth.setCookie({
+    get: (name) => name === 'x-forwarded-proto' ? 'https' : '',
+    protocol: 'http',
+  }, res, 'token');
+
+  assert.equal(options[0].secure, false);
+  assert.equal(options[1].secure, true);
+  assert.equal(options[0].httpOnly, true);
+  assert.equal(options[0].sameSite, 'lax');
+});
+
 test('accepts Authservice public session users without repeated app claims', async () => {
   const originalFetch = global.fetch;
   global.fetch = async () => new Response(JSON.stringify({

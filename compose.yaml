@@ -23,7 +23,8 @@ services:
       AUTH_SERVICE_PUBLIC_URL: ${AUTH_SERVICE_PUBLIC_URL:-https://auth.chempner.ch}
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
       REFETCH_API_KEY: ${REFETCH_API_KEY:?Set REFETCH_API_KEY in .env}
-      SECURE_COOKIES: ${SECURE_COOKIES:-true}
+      # Empty means auto-detect from HTTP/HTTPS and X-Forwarded-Proto.
+      SECURE_COOKIES: ${SECURE_COOKIES:-}
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - dockwatch-data:/data

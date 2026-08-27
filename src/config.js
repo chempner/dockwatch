@@ -50,7 +50,9 @@ function loadConfig(env = process.env) {
     authServiceUrl,
     authServicePublicUrl: cleanUrl(env.AUTH_SERVICE_PUBLIC_URL || 'https://auth.chempner.ch'),
     jwtSecret: String(env.JWT_SECRET || ''),
-    secureCookies: env.SECURE_COOKIES === undefined ? null : bool(env.SECURE_COOKIES),
+    secureCookies: env.SECURE_COOKIES === undefined || env.SECURE_COOKIES === ''
+      ? null
+      : bool(env.SECURE_COOKIES),
     sessionMaxAgeSeconds: integer(env.SESSION_MAX_AGE_DAYS, 30, 1, 365) * 86400,
     authStatusCacheSeconds: integer(env.AUTH_STATUS_CACHE_SECONDS, 30, 0, 300),
   };

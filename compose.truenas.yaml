@@ -41,9 +41,9 @@ services:
       # Must exactly match JWT_SECRET in Authservice.
       JWT_SECRET: CHANGE_ME_SHARED_AUTHSERVICE_JWT_SECRET
 
-      # Keep true when the dashboard is served through HTTPS.
-      # Use false only when accessing it directly over plain HTTP.
-      SECURE_COOKIES: "true"
+      # Session cookie security is detected automatically. Direct access on
+      # http://TRUENAS-IP:5023 works, while an HTTPS reverse proxy that sends
+      # X-Forwarded-Proto=https receives a Secure cookie.
 
       # Independent machine credential for POST /api/refetch.
       # Generate with: openssl rand -hex 32

@@ -43,9 +43,9 @@ The default internal Authservice URL is `http://10.13.37.11:3100`; override `AUT
 
 ### TrueNAS SCALE Custom App
 
-For TrueNAS SCALE 24.10 or newer, use [compose.truenas.yaml](</Users/noe/Documents/ChatGPT/WUD replacement/compose.truenas.yaml>). Publish the container as `ghcr.io/chempner/dockwatch:latest`, create `/mnt/SSD/Apps/Dockwatch/data`, replace the two `CHANGE_ME` secrets, and paste the complete YAML into **Apps → Discover → ⋮ → Install via YAML**.
+For TrueNAS SCALE 24.10 or newer, use [compose.truenas.yaml](compose.truenas.yaml). Publish the container as `ghcr.io/chempner/dockwatch:latest`, create `/mnt/SSD/Apps/Dockwatch/data`, replace the two `CHANGE_ME` secrets, and paste the complete YAML into **Apps → Discover → ⋮ → Install via YAML**.
 
-The TrueNAS file uses a host-path dataset for state and mounts the host Docker socket so Dockwatch can discover the containers running on the NAS.
+The TrueNAS file uses a host-path dataset for state and mounts the host Docker socket so Dockwatch can discover the containers running on the NAS. Session-cookie security is detected from HTTP/HTTPS automatically, so direct access at `http://TRUENAS-IP:5023` works. An HTTPS reverse proxy must send `X-Forwarded-Proto: https`.
 
 ## Authservice contract
 
@@ -55,7 +55,7 @@ Dockwatch follows the same integration used by the other chempner.ch apps:
 - HS256 tokens must contain `apps: ["wud"]` or `is_admin: true`.
 - Active access is rechecked through `POST /api/auth/session-status`.
 - Forced password changes redirect through `https://auth.chempner.ch/change-password` and return via `/api/auth/token-login`.
-- The browser token is stored in an HTTP-only, `SameSite=Lax`, secure cookie.
+- The browser token is stored in an HTTP-only, `SameSite=Lax` cookie. Its `Secure` flag follows the request protocol unless `SECURE_COOKIES` is explicitly set.
 
 If Authservice is temporarily unreachable, a correctly signed, unexpired token is accepted, matching the availability behavior of the neighboring apps.
 
