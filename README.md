@@ -47,6 +47,8 @@ For TrueNAS SCALE 24.10 or newer, use [compose.truenas.yaml](compose.truenas.yam
 
 The TrueNAS file uses a host-path dataset for state and mounts the host Docker socket so Dockwatch can discover the containers running on the NAS. Session-cookie security is detected from HTTP/HTTPS automatically, so direct access at `http://TRUENAS-IP:5023` works. An HTTPS reverse proxy must send `X-Forwarded-Proto: https`.
 
+During migration, the container is opted into the existing WUD `docker.tripplanner` trigger. WUD therefore watches the `latest` digest and automatically replaces Dockwatch when a new GHCR image is published. Remove the `wud.*` labels after the old WUD deployment is retired.
+
 ## Authservice contract
 
 Dockwatch follows the same integration used by the other chempner.ch apps:

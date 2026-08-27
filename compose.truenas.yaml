@@ -69,3 +69,7 @@ services:
 
     labels:
       wud.watch: "true"
+      wud.watch.digest: "true"
+      wud.tag.include: "^latest$"
+      wud.trigger.include: "docker.tripplanner"
+      wud.display.name: "Dockwatch"
