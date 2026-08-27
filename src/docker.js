@@ -67,6 +67,7 @@ class DockerClient {
         localRepoTags: Array.isArray(image?.RepoTags) ? image.RepoTags : [],
         architecture: image?.Architecture || null,
         os: image?.Os || null,
+        variant: image?.Variant || null,
         inspectError: image?.inspectError || null,
       };
     }));

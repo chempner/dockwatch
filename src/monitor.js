@@ -109,12 +109,23 @@ class UpdateMonitor {
           return presentContainer(container, { status: 'error', message: error.message });
         }
 
-        const checkKey = [reference.original, ...container.localRepoDigests, container.labels['wud.tag.include'] || '', container.labels['wud.tag.exclude'] || ''].join('|');
+        const checkKey = [
+          reference.original,
+          ...container.localRepoDigests,
+          container.os || '',
+          container.architecture || '',
+          container.variant || '',
+          container.labels['wud.tag.include'] || '',
+          container.labels['wud.tag.exclude'] || '',
+        ].join('|');
         let checkPromise = referenceChecks.get(checkKey);
         if (!checkPromise) {
           checkPromise = this.registry.check(reference, {
             ...container.labels,
             __repoDigests: container.localRepoDigests,
+            __architecture: container.architecture,
+            __os: container.os,
+            __variant: container.variant,
           });
           referenceChecks.set(checkKey, checkPromise);
         }
@@ -167,6 +178,7 @@ function presentContainer(container, result, reference = null) {
     repository: reference?.canonicalRepository || null,
     architecture: container.architecture,
     os: container.os,
+    variant: container.variant,
     runtimeStatus: container.runtimeStatus,
     health: container.health,
     status: result.status,

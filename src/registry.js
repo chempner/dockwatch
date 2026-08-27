@@ -52,9 +52,43 @@ function normalizeRepository(value) {
   }
 }
 
+function findLocalDigests(reference, repoDigests) {
+  return [...new Set(repoDigests
+    .filter((entry) => normalizeRepository(entry) === reference.canonicalRepository)
+    .map(repoDigestValue)
+    .filter(Boolean))];
+}
+
 function findLocalDigest(reference, repoDigests) {
-  const exact = repoDigests.find((entry) => normalizeRepository(entry) === reference.canonicalRepository);
-  return repoDigestValue(exact);
+  return findLocalDigests(reference, repoDigests)[0] || null;
+}
+
+function normalizeArchitecture(value) {
+  const architecture = String(value || '').toLowerCase();
+  if (architecture === 'x86_64' || architecture === 'x86-64') return 'amd64';
+  if (architecture === 'aarch64') return 'arm64';
+  return architecture;
+}
+
+function platformDigestFromIndex(index, platform = {}) {
+  if (!Array.isArray(index?.manifests)) return null;
+  const os = String(platform.os || '').toLowerCase();
+  const architecture = normalizeArchitecture(platform.architecture);
+  const variant = String(platform.variant || '').toLowerCase();
+  if (!os || !architecture) return null;
+
+  const matches = index.manifests.filter((manifest) => {
+    const candidate = manifest?.platform || {};
+    return manifest?.digest
+      && String(candidate.os || '').toLowerCase() === os
+      && normalizeArchitecture(candidate.architecture) === architecture;
+  });
+  if (variant) {
+    return matches.find((manifest) => String(manifest.platform?.variant || '').toLowerCase() === variant)?.digest || null;
+  }
+  if (matches.length === 1) return matches[0].digest;
+  const withoutVariant = matches.filter((manifest) => !manifest.platform?.variant);
+  return withoutVariant.length === 1 ? withoutVariant[0].digest : null;
 }
 
 function versionShape(tag) {
@@ -182,6 +216,19 @@ class RegistryClient {
     return digest;
   }
 
+  async manifestPlatformDigest(reference, tag = reference.tag, platform = {}) {
+    const pathname = `/v2/${reference.repository}/manifests/${encodeURIComponent(tag)}`;
+    const response = await this.request(reference, pathname, {
+      method: 'GET',
+      headers: { accept: MANIFEST_ACCEPT },
+    });
+    if (!response.ok) throw new Error(`Registry returned ${response.status} for ${reference.repository}:${tag}`);
+    const digest = response.headers.get('docker-content-digest');
+    if (!digest) throw new Error('Registry response did not include Docker-Content-Digest');
+    const manifest = await response.json();
+    return platformDigestFromIndex(manifest, platform) || digest;
+  }
+
   async listTags(reference) {
     const response = await this.request(reference, `/v2/${reference.repository}/tags/list?n=1000`, {
       headers: { accept: 'application/json' },
@@ -196,7 +243,8 @@ class RegistryClient {
       return { status: 'pinned', localTag: reference.digest, remoteTag: reference.digest, remoteDigest: reference.digest };
     }
 
-    const localDigest = findLocalDigest(reference, labels.__repoDigests || []);
+    const localDigests = findLocalDigests(reference, labels.__repoDigests || []);
+    const localDigest = localDigests[0] || null;
     let remoteDigest = await this.manifestDigest(reference);
     let remoteTag = reference.tag;
     let updateKind = null;
@@ -218,10 +266,19 @@ class RegistryClient {
     if (!localDigest) {
       return { status: 'unknown', localDigest: null, remoteDigest, localTag: reference.tag, remoteTag, message: 'The local image has no repository digest' };
     }
-    if (localDigest !== remoteDigest) {
-      return { status: 'update', updateKind: 'digest', localDigest, remoteDigest, localTag: reference.tag, remoteTag };
+    if (localDigests.includes(remoteDigest)) {
+      return { status: 'current', localDigest, remoteDigest, localTag: reference.tag, remoteTag };
     }
-    return { status: 'current', localDigest, remoteDigest, localTag: reference.tag, remoteTag };
+
+    const platformDigest = await this.manifestPlatformDigest(reference, reference.tag, {
+      architecture: labels.__architecture,
+      os: labels.__os,
+      variant: labels.__variant,
+    });
+    if (localDigests.includes(platformDigest)) {
+      return { status: 'current', localDigest, remoteDigest, localTag: reference.tag, remoteTag };
+    }
+    return { status: 'update', updateKind: 'digest', localDigest, remoteDigest, localTag: reference.tag, remoteTag };
   }
 }
 
@@ -237,10 +294,12 @@ module.exports = {
   RegistryClient,
   compareVersions,
   findLocalDigest,
+  findLocalDigests,
   findNewerTag,
   normalizeRepository,
   parseBearerChallenge,
   parseImageReference,
+  platformDigestFromIndex,
   repoDigestValue,
   versionShape,
 };
